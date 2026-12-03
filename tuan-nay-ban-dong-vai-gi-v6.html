@@ -1,0 +1,379 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tuần này bạn đang đóng vai gì? · W4GZ</title>
+<style>
+:root{--ink:#202940;--paper:#f8f1e5;--card:#fffbf3;--red:#9e342b;--line:#dbd0be;--muted:#55596a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}header,main{width:min(100% - 2rem,920px);margin:auto}header{padding:1rem 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:1rem}header b{letter-spacing:.12em}main{padding:2rem 0 3rem}h1,h2,p{margin:0}h1{font:500 clamp(2.2rem,6vw,4.5rem)/1.05 Georgia,serif;letter-spacing:-.045em;margin:.4rem 0 1rem}h2{font:600 1.2rem/1.25 system-ui;margin-bottom:.45rem}p+p{margin-top:.6rem}.kicker{color:var(--red);font-size:.875rem;font-weight:750}.muted{color:var(--muted)}.small{font-size:.875rem}.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:2rem;align-items:center}.art{min-height:235px;border-radius:14px;background:var(--ink);overflow:hidden;display:grid;place-items:center;position:relative;color:#f6dcc2}.art::before,.art::after{content:"";position:absolute;width:120px;height:138px;border:1px solid #f4dbc05e;border-radius:10px;transform:rotate(-18deg) translate(-35px,-8px)}.art::after{transform:rotate(17deg) translate(30px,-5px)}.cut{font:6rem/1 Georgia,serif;background:#e9ba91;color:#812e29;padding:.15em .28em;border-radius:8px;transform:rotate(-7deg);z-index:1;box-shadow:8px 8px #151b2d}.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.15rem 0}button{font:inherit;font-weight:700;cursor:pointer;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.62rem .88rem;text-align:left}button:hover{border-color:var(--red)}button:focus-visible{outline:3px solid var(--red);outline-offset:3px}button.primary,button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:white}button:disabled{opacity:.55;cursor:default}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem;margin-top:1rem}.grid button{min-height:78px;font-weight:550}.bar{position:sticky;bottom:0;background:var(--paper);padding:.65rem 0 .35rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);margin-top:1rem}.panel{padding:1rem 1.2rem;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:1rem}.panel ul{margin:.4rem 0 0;padding-left:1.15rem}.days{display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0}.days button{font-size:.9rem}.share{aspect-ratio:9/16;max-width:260px;padding:1.05rem;background:var(--ink);color:var(--paper);border-radius:12px;display:flex;flex-direction:column;justify-content:space-between}.share strong{font:500 2rem/1.1 Georgia,serif}.share span{font-weight:750}.choices{display:grid;gap:.6rem;margin:.9rem 0}.feedback{min-height:1.5em}@media(max-width:650px){.hero{grid-template-columns:1fr;gap:.65rem}.grid{grid-template-columns:repeat(2,1fr)}.art{min-height:175px}}
+.analysis{margin-top:0}.analysis .panel{margin-top:.65rem}@media(max-width:650px){.analysis{grid-template-columns:1fr}}
+select{display:block;max-width:100%;margin:.4rem 0 .65rem;padding:.45rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}a{color:var(--red)}
+[hidden]{display:none!important}.card-topic{display:block;color:var(--red);font-size:.82rem;font-weight:750;margin-bottom:.25rem}.grid button[aria-pressed=true] .card-topic{color:#ffe3d1}.picked .actions{margin:.5rem 0}.picked button{font-size:.875rem}#shown{align-self:center}
+</style>
+<body><header><b>W4GZ</b><span>Viết chính là nghĩ</span></header><main id="app"></main>
+<script>
+const roles=[
+ {
+  name:'Người Hứa Mai', mark:'◔',
+  cards:['Dời cùng một đầu việc sang ngày mai ít nhất hai lần.','Đặt ngày gửi hồ sơ rồi để qua ngày đó.','Mở bản nháp buổi học nhiều lần mà chưa viết thêm một câu.','Đổi giờ tập hai lần dù đã chuẩn bị đồ.','Để qua hai lần hẹn gọi lại cho một người mình muốn hỏi thăm.','Dời lần thứ hai việc kiểm tra một khoản chi mình đã định xem.'],
+  reading:'Bạn đã có ý định làm một việc. Trong các thẻ này, khó khăn xuất hiện ở lúc chuyển từ dự định sang bước đầu.',
+  strength:'Có một việc bạn biết mình muốn làm, đủ cụ thể để hẹn lại hoặc quay về.',
+  blind:'Mỗi lần dời, việc vẫn nằm trong danh sách nhưng bạn chưa có thêm thông tin về phần nào đang làm mình vướng.',
+  skill:'Viết bước đầu tiên bằng một động từ và một đối tượng cụ thể. Ví dụ, “mở CV và sửa dòng mô tả dự án gần nhất”.',
+  days:['Chọn một việc bạn đã dời hai lần. Viết ra bước đầu tiên làm được trong 2 phút.','Ấn định một lúc sẽ bắt đầu, chẳng hạn ngay sau khi đặt cốc cà phê xuống.','Khi tới lúc đã chọn, bấm giờ 2 phút và làm đúng bước đầu tiên.','Nếu vẫn chưa bắt đầu được, giảm bước đó xuống còn 30 giây rồi thử lại.','Lặp lại ở cùng thời điểm. Ghi một dòng về điều giúp bạn bắt đầu.','Chọn một việc nhỏ khác và thử quy tắc 2 phút một lần.','Xem lại ngày nào bạn bắt đầu dễ nhất. Chọn một thời điểm và một bước muốn giữ tuần tới.']
+ },
+ {
+  name:'Người Chữa Cháy', mark:'✦',
+  cards:['Dừng việc đã lên lịch để xử lý đầu việc vừa được báo gấp.','Đợi đến ngày nộp mới làm hai bài tập hoặc báo cáo.','Bỏ đoạn đã định đọc để chạy cho kịp bài nhóm sát giờ.','Đổi kế hoạch tối vì một việc có thể chuẩn bị từ trước.','Chốt lại lịch gặp sát giờ vì tới hôm đó mới hỏi mọi người.','Đợi đến sát hạn mới xử lý hóa đơn hoặc khoản phải đóng.'],
+  reading:'Các thẻ cho thấy việc sát hạn thường giành được sự chú ý trước những việc đã có chỗ trong lịch.',
+  strength:'Bạn đã có lúc xoay xở để xử lý thứ cần kịp ngay.',
+  blind:'Một việc quan trọng dễ mất chỗ mỗi khi có việc mới và gấp hơn xuất hiện.',
+  skill:'Viết ba dòng đầu ngày gồm việc quan trọng, hạn thật của việc gấp và khoảng thời gian bạn giữ cho mình.',
+  days:['Chọn một việc quan trọng hay bị đẩy lùi. Khoanh đúng một phần có thể làm trong 15 phút.','Đặt một khung 15 phút để làm phần đã chọn. Tắt thông báo trong khung đó.','Khi việc gấp đến, hỏi hoặc kiểm tra hạn cụ thể trước khi bỏ việc đang làm.','Ghi một dòng về thứ đã chen vào lịch. Đánh dấu thứ có thể biết hoặc chuẩn bị sớm hơn.','Làm trước một bước chuẩn bị cho việc hay gấp đó. Chẳng hạn mở file, chốt người duyệt hoặc đặt nhắc hạn.','Lặp lại khung 15 phút. Nếu lịch bị chen, đặt ngay giờ thay thế trong ngày.','Đếm số buổi bạn giữ được khung 15 phút. Chọn một bước chuẩn bị muốn giữ tuần tới.']
+ },
+ {
+  name:'Người Đứng Ngoài',mark:'◇',
+  cards:['Lưu nhiều bài hướng dẫn sửa CV nhưng chưa sửa dòng nào.','Xem thêm video hướng dẫn rồi vẫn chưa làm thử bài thực hành.','Đăng ký một lớp học nhưng tuần này chưa mở bài đầu tiên.','Xem người khác tập một bài mình muốn thử mà chưa tập một lần.','Lưu bài gợi ý cách mở lời nhưng chưa thử nhắn một câu.','Lưu nhiều mẫu theo dõi chi tiêu nhưng chưa ghi một khoản chi.'],
+  reading:'Bạn đã dành thời gian tìm ví dụ và hướng dẫn. Các thẻ cho thấy phần tự thử vẫn còn ở phía trước.',
+  strength:'Bạn đã có tài liệu hoặc một cách làm mẫu để tham chiếu.',
+  blind:'Đọc thêm chưa cho bạn biết bước nào mình làm được, bước nào cần hỏi người khác.',
+  skill:'Biến một điều đã đọc thành một lần làm thử có kết quả quan sát được.',
+  days:['Chọn một tài liệu đã lưu. Viết tên một việc từ tài liệu có thể làm trong 5 phút.','Đóng các tab còn lại. Làm thử đúng việc đó trong 5 phút.','Nhìn lại thứ vừa làm và ghi một câu hỏi cụ thể nảy ra lúc thử.','Quay lại đúng một nguồn để tìm câu trả lời cho câu hỏi đó.','Dùng câu trả lời để làm lại bước cũ. Dừng sau 5 phút.','Giữ lại một dấu vết của lần thử, như một dòng CV, một ảnh hoặc một ghi chú.','Đối chiếu hai lần thử. Chọn một việc đã có đủ thông tin để làm tiếp tuần tới.']
+ },
+ {
+  name:'Người Gánh Hộ',mark:'✚',
+  cards:['Nhận đầu việc của đồng nghiệp khi việc mình còn dang dở.','Nhận làm thêm phần bài nhóm trước khi xem lịch của mình.','Bỏ khung giờ học đã đặt để giúp người khác làm việc của họ.','Trả lời việc ngoài giờ dù người nhờ chưa nói là cần gấp.','Đồng ý giúp bạn ngay rồi phải hủy kế hoạch đã có.','Nhận lo thêm một việc nhà khi tuần đó mình đã có phần được chia.'],
+  reading:'Trong các việc đã chọn, bạn dành thời gian hoặc công sức cho người khác trước khi kiểm tra phần dành cho mình.',
+  strength:'Bạn sẵn sàng góp sức và nhận ra khi người khác cần giúp.',
+  blind:'Nếu đồng ý quá sớm, phần việc đang làm hoặc thời gian nghỉ có thể phải nhường chỗ mà bạn chưa kịp cân nhắc.',
+  skill:'Viết một câu phản hồi có giới hạn rõ về phần có thể giúp và thời gian có thể trả lời.',
+  days:['Xem lịch hôm nay và đánh dấu một khung giờ bạn muốn giữ.','Soạn sẵn một câu để xin thời gian xem lịch, ví dụ “Để mình xem lịch, 30 phút nữa mình báo.”','Khi có lời nhờ không gấp, dùng câu đã soạn một lần. Nếu chưa có cơ hội, đọc thành tiếng để tập.','Xem lịch trước khi trả lời. Chốt một trong ba lựa chọn là nhận, nhận một phần hoặc từ chối.','Nói rõ phần bạn có thể làm. Ví dụ “Mình xem giúp bản đầu trước 5 giờ, phần sửa bạn tự làm nhé.”','Ghi một dòng về phản ứng thực tế của người nhờ hoặc điều bạn thấy dễ hơn khi trả lời.','Xem lại khung giờ nào bạn giữ được. Chọn một giới hạn muốn tiếp tục dùng tuần tới.']
+ },
+ {
+  name:'Người Im Lặng',mark:'◒',
+  cards:['Có ý kiến trong họp nhưng đến sau họp mới nhắn riêng.','Đã soạn câu hỏi cho buổi học rồi giữ lại trong ô nháp.','Thấy cách chia việc nhóm chưa rõ nhưng chỉ nói sau khi buổi họp kết thúc.','Viết rồi xóa tin nhắn muốn nói rõ một điều với bạn thân.','Định hẹn nói về cùng một chuyện khó hai lần rồi thôi.','Có một yêu cầu muốn nói với người ở cùng nhưng chỉ nhắc gián tiếp.'],
+  reading:'Bạn đã nghĩ ra điều muốn nói, nhưng trong các tình huống này nó tới muộn hoặc chưa tới người cần nghe.',
+  strength:'Bạn có thể dừng lại để suy nghĩ và chuẩn bị câu chữ.',
+  blind:'Cuộc trao đổi có thể kết thúc trong khi người kia vẫn thiếu một câu hỏi hoặc thông tin của bạn.',
+  skill:'Viết một câu gồm điều quan sát được và một yêu cầu cụ thể, rồi chọn lúc phù hợp để nói.',
+  days:['Chọn một việc ít áp lực bạn muốn nói rõ. Ghi đúng điều đã xảy ra trong một câu.','Viết một câu hỏi hoặc yêu cầu có thể trả lời ngay. Bỏ những từ người kia phải tự đoán nghĩa.','Đọc thành tiếng một lần. Nếu thấy dài, giữ lại một ý quan trọng nhất.','Chọn lúc phù hợp để hỏi. Thử nói hoặc gửi đúng một câu đã soạn.','Ghi người kia đã trả lời gì, bằng lời họ dùng nếu bạn còn nhớ.','Dùng cách đó cho một tình huống nhỏ khác, như hỏi lại một đầu việc hoặc xác nhận một cái hẹn.','Xem lại câu nào rõ nhất và lúc nào dễ nói nhất. Giữ lại một câu mở đầu dùng được tuần tới.']
+ },
+ {
+  name:'Người Đi Đường Dài',mark:'✿',
+  cards:['Quay lại cùng một việc nhỏ ít nhất ba lần trong tuần.','Dù bận, vẫn mở lại tài liệu và học một phần ngắn.','Tiếp tục một dự án đang làm dù hôm đó chỉ có ít thời gian.','Bỏ một buổi tập nhưng buổi sau quay lại đúng lịch.','Gọi hoặc nhắn hỏi thăm một người theo nhịp đã hẹn.','Trở lại sổ chi tiêu đúng lúc đã định dù trước đó bỏ sót một ngày.'],
+  reading:'Bạn đã quay lại với những việc muốn giữ, kể cả những hôm có ít thời gian hoặc đã lỡ một nhịp.',
+  strength:'Bạn biết thu nhỏ việc hoặc tiếp tục sau một lần gián đoạn.',
+  blind:'Có thể giữ được nhịp rất lâu mà chưa dừng lại xem việc đó đang giúp mình tiến gần điều gì.',
+  skill:'Viết một dòng về điều muốn giữ và một dấu hiệu nhỏ cho biết nó còn có ích.',
+  days:['Chọn một việc bạn vẫn đang quay lại. Ghi một lý do cụ thể muốn giữ việc đó.','Đặt phiên bản hai phút cho ngày bận nhất, chẳng hạn đọc một trang hoặc viết hai câu.','Thử phiên bản hai phút sau một việc có sẵn trong lịch.','Ghi một dấu hiệu cho thấy hành động có ích, như dễ bắt đầu hơn hoặc nhớ được một ý.','Quay lại vào cùng thời điểm. Nếu lỡ, chọn lần kế tiếp thay vì dồn bù.','Xem lại một dấu hiệu từ các lần trước. Điều chỉnh một điểm nếu hành động chưa giúp bạn đạt điều mong muốn.','Chọn nhịp thực tế cho tuần sau và ghi rõ khi nào sẽ quay lại với việc đó.']
+ }
+];
+const reportSources={
+ ai:['R-01 · Viết và narrative trong thời AI','https://www.w4gz.com/reports/viet-va-narrative-thoi-ai'],
+ community:['R-03 · Gen Z, cộng đồng và tỉ lệ sinh','https://www.w4gz.com/reports/gen-z-cong-dong-va-ti-le-sinh'],
+ desire:['R-04 · Gen Z, sang chấn và khao khát','https://www.w4gz.com/reports/gen-z-sang-chan-va-khao-khat']
+};
+const reportCards={
+  6:{source:'ai',text:'Đợi tới sát hạn mới dùng AI làm nhanh bản nháp đầu tiên.',prompt:'Lúc nào bạn còn đủ thời gian để kiểm tra ví dụ và nguồn trong bản nháp?'},
+  14:{source:'ai',text:'Đọc nhiều bản gợi ý từ AI cho cùng một việc nhưng chưa tự chốt phương án.',prompt:'Bạn đã tự đặt tiêu chí nào để chốt phương án chưa?'},
+  16:{source:'community',text:'Xem hoạt động của một nhóm mình muốn tham gia nhiều lần mà chưa hỏi cách vào.',prompt:'Bạn cần biết thêm một chi tiết nào để quyết định có thử ghé một buổi?'},
+  22:{source:'desire',text:'Nhận lo thêm một việc gia đình rồi dời kế hoạch của mình mà chưa nói với ai.',prompt:'Bạn có thể nói rõ một điều mình muốn giữ và một điều mình muốn thử khác đi không?'},
+  27:{source:'desire',text:'Khi được hỏi muốn gì, gửi video của người khác để giải thích rồi chưa nói ý mình.',prompt:'Nếu không gửi video, chi tiết nào bạn sẽ tự nói bằng một câu?'},
+  29:{source:'desire',text:'Kể với bạn mình đang tránh điều gì, nhưng chưa nói điều mình muốn thử.',prompt:'Có bước thử nào đủ nhỏ để bạn nói ra mà chưa phải cam kết lâu dài?'},
+  31:{source:'ai',text:'Nhiều lần viết ý chính của mình trước khi mở AI để xin góp ý.',prompt:'Ý nào của bạn vẫn còn nguyên sau khi đọc gợi ý?'},
+  34:{source:'community',text:'Quay lại cùng một nhóm đọc, viết hoặc tập luyện vào giờ đã hẹn.',prompt:'Chi tiết nào khiến bạn muốn quay lại vào lần kế tiếp?'}
+};
+for(const [id,card] of Object.entries(reportCards)){
+ roles[Math.floor(Number(id)/6)].cards[Number(id)%6]=card.text;
+}
+const reportPlans={
+ ai:{
+  skill:'Viết tiêu chí tự chốt trước khi nhờ AI góp ý.',
+  days:['Chọn một việc tuần này bạn có thể dùng AI hỗ trợ. Viết một câu nêu mục đích của nó.','Viết ba dòng ý của mình trước khi mở công cụ AI.','Nhờ AI góp ý vào đúng một điểm bạn còn băn khoăn.','Lấy một gợi ý quan trọng và kiểm tra nó với bài gốc, nguồn hoặc yêu cầu thật.','Giữ một gợi ý đáp ứng mục đích. Ghi một lý do bỏ gợi ý khác.','Sửa một đoạn và đọc lại để xem chi tiết quan trọng của bạn còn nguyên không.','Lưu hai phiên bản và viết một câu về quyết định bạn đã tự chốt.']
+ },
+ community:{
+  skill:'Tạo một điểm hẹn lặp lại quanh một việc mình thật sự muốn làm.',
+  days:['Chọn một việc bạn muốn làm cùng người khác, như đọc, viết hoặc tập luyện.','Tìm một nhóm hoặc hỏi một người bạn về một buổi có thể thử.','Gửi một câu hỏi cụ thể về giờ, địa điểm hoặc cách tham gia.','Chọn một giờ có thể ghé hoặc hẹn một người làm cùng 15 phút.','Thử tham gia một lần. Nếu buổi chưa diễn ra, kiểm tra lịch và chuẩn bị một thứ cần mang.','Ghi một chi tiết khiến bạn muốn quay lại hoặc muốn tìm một nhóm khác.','Chốt một lần gặp tiếp theo nếu muốn giữ nhịp. Nếu chưa hợp, ghi tiêu chí tìm nhóm khác.']
+ },
+ desire:{
+  skill:'Nói điều mình muốn ở ngôi thứ nhất và thử một bước nhỏ.',
+  days:['Chọn một quyết định gần đây bạn muốn xem lại. Viết “Tôi muốn thử…” trong một câu.','Ghi điều bạn mong đợi và điều người khác mong đợi, mỗi ý một dòng.','Tìm một chi tiết từ trải nghiệm của bạn giải thích vì sao điều đó đáng thử.','Chọn một bước làm được trong 10 phút và đặt giờ cụ thể.','Làm bước đã chọn. Ghi đúng việc mình làm được và một điều chưa biết.','Nếu phù hợp, nói điều mình muốn với một người tin cậy bằng một câu cụ thể.','Đọc lại câu ngày 1 và sửa một chi tiết dựa trên trải nghiệm tuần này.']
+ }
+};
+const deeper=[
+ ['Bạn đã dành chỗ cho việc này bằng cách tự hẹn hoặc quay lại với nó. Hãy nhìn vào đoạn giữa lúc định làm và lúc tay bắt đầu làm.','Việc có thể đang quá lớn, bước đầu chưa rõ, hoặc lịch thực tế đã đổi. Ba trường hợp cần ba cách xử lý khác nhau.','Ngay trước lúc dời, bạn có biết chính xác mình sẽ làm gì trong hai phút đầu không?'],
+ ['Các thẻ của vai này tập trung vào lúc sát hạn hoặc khi việc mới chen vào. Bạn có thể xử lý tốt việc gấp mà vẫn khó giữ chỗ cho việc dài hơi.','Nếu hạn do người khác đổi, câu cần hỏi là “hạn nào chốt?”. Nếu chính mình để sát hạn, hãy tìm bước chuẩn bị làm được sớm hơn.','Việc nào thực sự cần xử lý ngay và việc nào chỉ mới được báo?'],
+ ['Bạn đã bỏ công tìm tư liệu hoặc xem cách người khác làm. Điều còn thiếu trong các thẻ này là một lần tự thử đủ nhỏ để có phản hồi.','Tìm hiểu thêm hợp lý khi còn thiếu thông tin để bắt đầu. Nếu đã có chỉ dẫn cụ thể, một lần làm thử sẽ cho bạn biết mình đang thiếu thông tin nào.','Nếu chỉ dùng đúng một nguồn đã có, bạn có thể làm được phần nào trong năm phút?'],
+ ['Các thẻ cho thấy bạn từng dành chỗ cho việc người khác cần. Điểm cần quan sát là lúc bạn nhận lời và phần việc bạn phải dời sau đó.','Có lúc bạn thực sự muốn giúp. Cũng có lúc lời nhờ tới trước khi bạn kịp xem mình có thể giúp đến đâu. Hãy phân biệt hai tình huống.','Bạn có thể giúp phần nào và vẫn giữ được một việc đã hẹn với mình?'],
+ ['Những việc đã chọn cho thấy điều bạn muốn nói có thể đã nằm trong đầu, bản nháp hoặc một cuộc trò chuyện khác. Chỗ đáng nhìn là khi nào và với ai điều đó được nói ra.','Giữ lại một câu có thể là lựa chọn hợp lý khi thời điểm chưa phù hợp. Nếu chuyện vẫn quay lại và người liên quan còn thiếu thông tin, hãy thử hỏi một câu nhỏ, ở lúc bạn thấy phù hợp.','Nếu chỉ nói một câu, người kia cần biết điều gì để có thể trả lời?'],
+ ['Bạn đã tìm được cách quay lại với một việc dù nhịp tuần có thay đổi. Hãy chú ý điều giúp mình quay lại, chẳng hạn giờ cố định, phiên bản ngắn hơn hoặc một người làm cùng.','Giữ nhịp đáng quý khi việc đó còn phục vụ một điều bạn muốn. Đến cuối tuần, có thể nhìn lại hiệu quả trước khi tự tăng mục tiêu.','Việc này đã giúp gì trong tuần qua, và điều kiện nào khiến nó dễ lặp lại?']
+];
+const pairReadings={
+ '0-1':'Bạn có đánh dấu cả việc dời bước đầu lẫn việc xử lý sát hạn. So hai thẻ để xem chúng có liên quan tới cùng một đầu việc hay xảy ra ở hai hoàn cảnh khác nhau.',
+ '0-2':'Bạn có đánh dấu cả việc dời bước đầu lẫn việc tìm thêm hướng dẫn. Hãy thử phân biệt lúc mình thật sự thiếu một chỉ dẫn với lúc đã có đủ để làm một bước nhỏ.',
+ '1-3':'Bạn có đánh dấu cả việc xử lý sát hạn lẫn việc dành chỗ cho việc người khác cần. Lần tới, thử ghi ai đặt hạn và việc nào bị dời trước khi nhận.',
+ '3-4':'Bạn có đánh dấu cả việc nhận thêm và việc giữ lại điều muốn nói. Nếu hai việc cùng xảy ra, thử nói rõ phần mình có thể giúp ngay trước khi đồng ý.'
+};
+const reviewOptions=[
+ {label:'Có dịp và tôi đã thử làm khác',title:'Giữ lại một cách đã dùng được',next:'Chọn đúng một tình huống và một hành động đã thử. Lặp lại một lần trong tuần tới rồi xem điều xảy ra có giống lần trước không.'},
+ {label:'Có dịp, tôi thử được một phần',title:'Thu nhỏ bước cho lần thử sau',next:'Ghi đúng chỗ bạn dừng. Chọn một phần dễ làm hơn, chẳng hạn chuẩn bị một câu hoặc dành hai phút cho bước đầu.'},
+ {label:'Có dịp, tôi vẫn làm theo cách cũ',title:'Xem lại lúc hành động cũ bắt đầu',next:'Nhớ lại việc xảy ra ngay trước đó. Chọn một dấu hiệu cụ thể để nhận ra lần tới và chuẩn bị trước một câu hoặc một bước có thể làm.'},
+ {label:'Tuần này chưa gặp tình huống phù hợp',title:'Chọn cơ hội cụ thể hơn',next:'Chọn một thời điểm hoặc tình huống bạn biết có thể gặp tuần tới. Nếu chưa có, thử diễn tập với một ví dụ ít áp lực.'}
+];
+const $=s=>document.querySelector(s), app=$('#app');
+const topics=['Công việc','Học tập','Quan hệ','Đời sống số','Tiền bạc','Sinh hoạt'];
+const originalTopics=[
+ [0,0,1,5,2,4],[0,1,1,5,2,4],[0,1,1,5,2,4],
+ [0,1,1,5,2,2],[0,1,1,2,2,2],[5,1,0,5,2,4]
+];
+const extraCards=[
+ [
+  'Đã lưu một tin tuyển dụng có hạn nộp tuần này, rồi hai lần dời lịch mở CV.',
+  'Dời giờ làm bài tập ngoại ngữ hai lần dù tài liệu đã mở sẵn.',
+  'Đã chọn ảnh muốn gửi cho bạn cũ nhưng hai lần dời lời hỏi thăm.',
+  'Đã đặt hai lời nhắc để đăng một bản nháp, rồi tắt cả hai mà chưa đăng.',
+  'Hai lần chuyển lịch xem lại các gói đăng ký sắp gia hạn sang ngày khác.',
+  'Để sẵn đồ đem sửa cạnh cửa, rồi hai lần hẹn mình mang đi ngày mai.'
+ ],[
+  'Dời buổi chuẩn bị portfolio để trả lời một đầu việc vừa được báo cần ngay.',
+  'Xin tài liệu trong nhóm lớp vào tối trước ngày kiểm tra vì chưa kịp chuẩn bị.',
+  'Tới sát giờ hẹn mới nhắn đổi địa điểm vì chưa hỏi trước chỗ nào tiện.',
+  'Đến lúc video sắp lên mới tìm lại ảnh gốc và kiểm tra phần ghi nguồn.',
+  'Tới ngày đóng tiền mới nhắn hỏi số tiền và cách chuyển.',
+  'Chỉ bắt đầu giặt đồ khi đã hết đồ sạch cho hôm sau.'
+ ],[
+  'Đọc nhiều bài hướng dẫn làm portfolio cho vị trí mình muốn nhưng chưa chọn một dự án để đưa vào.',
+  'Lưu danh sách podcast để luyện nghe nhưng chưa nghe thử một tập.',
+  'Đọc lại nhiều gợi ý tổ chức một buổi gặp bạn bè nhưng chưa đề xuất một ngày cụ thể.',
+  'Lưu nhiều video hướng dẫn làm clip mà chưa quay thử một cảnh.',
+  'Mở vài mẫu lập ngân sách nhưng chưa thử điền một khoản thu hoặc chi.',
+  'Xem nhiều công thức nấu một món mà chưa thử một bước chuẩn bị.'
+ ],[
+  'Trả lời “để mình lo” trong nhóm công việc trước khi biết phần việc đó mất bao lâu.',
+  'Sửa hộ phần bài nhóm của một người dù bài cá nhân của mình chưa xong.',
+  'Đổi buổi nghỉ đã hẹn với mình để đi cùng bạn dù còn có thể đề nghị giờ khác.',
+  'Nhận trực hộ một kênh chat cộng đồng vào đúng giờ mình đã dành để nghỉ.',
+  'Đứng ra ứng tiền cho cả nhóm trước khi xem khoản mình cần giữ trong tuần.',
+  'Nhận thêm một ca đưa đón hoặc việc nhà rồi dời việc cá nhân đã lên lịch.'
+ ],[
+  'Thấy yêu cầu trong brief có hai cách hiểu nhưng bắt đầu làm mà chưa hỏi lại.',
+  'Không hiểu một ý trong bài nhưng để đến lúc bạn khác hỏi mới nói mình cũng vướng.',
+  'Muốn đổi giờ hẹn nhưng nhắn “sao cũng được” rồi tự sắp xếp lại cả buổi.',
+  'Soạn lời từ chối trong ô chat, xóa đi rồi chỉ thả cảm xúc.',
+  'Có mức chi tối đa cho buổi đi chơi nhưng chưa nói trước khi nhóm chốt chỗ.',
+  'Nhắc vòng về tiếng ồn nhưng chưa nói với người ở cùng mình cần yên tĩnh lúc nào.'
+ ],[
+  'Sau khi nhận góp ý, quay lại chỉnh một phần nhỏ của cùng dự án ở hai buổi khác nhau.',
+  'Bỏ lỡ một hôm học ngoại ngữ rồi quay lại bằng một bài ngắn hôm sau.',
+  'Giữ một cuộc gọi hoặc buổi gặp định kỳ dù tuần này phải đổi giờ.',
+  'Quay lại cùng một bản nháp nội dung nhiều ngày và mỗi lần chỉ sửa một chi tiết.',
+  'Dành một lúc cố định để xem lại các khoản đã chi trong tuần.',
+  'Hôm bận rút ngắn buổi đi bộ theo lịch và vẫn đi một vòng.'
+ ]
+];
+const originalCards=roles.flatMap((role,r)=>role.cards.map((text,i)=>({text,role:r,topic:originalTopics[r][i]})));
+const cards=originalCards.concat(extraCards.flatMap((extra,r)=>extra.map((text,topic)=>({text,role:r,topic}))));
+const allIDs=cards.map((_,i)=>i);
+const roleOf=i=>cards[i].role, textOf=i=>cards[i].text;
+let selected=new Set(), order=[], activeTopic=-1, limit=18, memory={}, activeDay=0;
+function readProgress(role){try{return new Set(JSON.parse(localStorage.getItem('w4gz-vai-v2-'+role)||'[]'))}catch{return new Set(memory[role]??[])}}
+function saveProgress(role,done){memory[role]=[...done];try{localStorage.setItem('w4gz-vai-v2-'+role,JSON.stringify(memory[role]))}catch{}}
+function view(html){app.innerHTML=html;app.querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0)}
+function shuffle(values){
+ for(let i=values.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[values[i],values[j]]=[values[j],values[i]]}
+ return values;
+}
+function begin(example=false){
+ const fixed=example?[24,27,29,0,30]:[];
+ const topicOrder=shuffle(topics.map((_,i)=>i));
+ const front=roles.flatMap((_,r)=>{
+  const options=allIDs.filter(i=>roleOf(i)===r);
+  const group=fixed.filter(i=>roleOf(i)===r);
+  for(let offset=0;group.length<3;offset++){
+   const topic=topicOrder[(r+offset)%topics.length];
+   const choices=options.filter(i=>cards[i].topic===topic&&!group.includes(i));
+   if(choices.length)group.push(choices[Math.floor(Math.random()*choices.length)]);
+  }
+  return group;
+ });
+ order=[...shuffle(front),...shuffle(allIDs.filter(i=>!front.includes(i)))];
+ activeTopic=-1;limit=18;selected=new Set(fixed);pick();
+}
+function home(){
+ view(`<div class="hero"><div><p class="kicker">5 thẻ · Khoảng 60 giây</p><h1 tabindex="-1">Tuần này bạn đang đóng vai gì trong câu chuyện của mình?</h1><p>Chọn những việc bạn thực sự đã làm trong 7 ngày qua ở nơi làm việc, lúc học, khi ở với người khác hoặc trong những việc thường ngày.</p><div class="actions"><button class="primary" id="start">Bắt đầu</button><button id="sample">Thử với 5 thẻ mẫu</button></div></div><div class="art" aria-hidden="true"><span class="cut">✦</span></div></div>`);
+ $('#start').onclick=()=>begin();$('#sample').onclick=()=>begin(true);
+}
+function pick(){
+ view(`<p class="kicker">7 ngày vừa qua</p><h1 tabindex="-1">Chọn 5 việc bạn đã làm</h1>
+ <p class="muted">Chọn chủ đề gần với tuần của bạn hoặc xem thêm thẻ. Bấm lại để bỏ chọn.</p>
+ <div id="topics" class="actions" aria-label="Lọc theo chủ đề">${['Tất cả',...topics].map((topic,i)=>
+  `<button data-topic="${i-1}">${topic}</button>`).join('')}</div>
+ <div id="picked" class="picked"></div><div class="grid" id="cards"></div>
+ <div class="actions"><button id="more-cards">Xem thêm thẻ</button><span class="muted small" id="shown" aria-live="polite"></span></div>
+ <div class="bar"><strong id="total" aria-live="polite"></strong><button class="primary" id="go">Xem vai của tôi</button></div>`);
+ function visible(){return order.filter(i=>activeTopic===-1||cards[i].topic===activeTopic)}
+ function update(){
+  $('#total').textContent=selected.size+'/5 thẻ đã chọn';
+  $('#go').disabled=selected.size!==5;
+  const expanded=$('#picked details')?.open;
+  $('#picked').innerHTML=selected.size?`<details ${expanded?'open':''}><summary>Những thẻ đã chọn</summary><div class="actions">${[...selected].map(i=>
+   `<button data-remove="${i}" aria-label="Bỏ chọn: ${textOf(i)}">${textOf(i)} <span aria-hidden="true">×</span></button>`).join('')}</div></details>`:'';
+  document.querySelectorAll('#cards button').forEach(b=>{
+   const on=selected.has(Number(b.dataset.id));
+   b.disabled=selected.size===5&&!on;
+   b.setAttribute('aria-pressed',String(on));
+  });
+ }
+ function draw(){
+  const available=visible();
+  $('#cards').innerHTML=available.slice(0,limit).map(i=>`<button data-id="${i}"><span class="card-topic">${topics[cards[i].topic]}</span>${textOf(i)}</button>`).join('');
+  $('#shown').textContent=`Đang hiện ${Math.min(limit,available.length)}/${available.length} thẻ`;
+  $('#more-cards').hidden=available.length<=limit;
+  document.querySelectorAll('#topics button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.topic)===activeTopic)));
+  update();
+ }
+ $('#topics').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  activeTopic=Number(b.dataset.topic);limit=18;draw();
+ };
+ $('#more-cards').onclick=()=>{
+  const firstNew=visible()[limit];limit+=18;draw();
+  if(firstNew!==undefined) $('#cards button[data-id="'+firstNew+'"]')?.focus();
+ };
+ $('#cards').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=Number(b.dataset.id);
+  if(selected.has(i))selected.delete(i);else if(selected.size<5)selected.add(i);
+  update();
+ };
+ $('#picked').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  selected.delete(Number(b.dataset.remove));update();
+  $('#picked summary')?.focus();
+ };
+ $('#go').onclick=resolve;draw();
+}
+const frequencies=['Một lần','Hai lần','Ba lần trở lên','Không nhớ rõ'];
+const cues=[
+ {label:'Cùng một việc hoặc bối cảnh',example:'Ví dụ, mở cùng một bản nháp hoặc vào cùng loại cuộc họp.',plan:'khi gặp lại việc hoặc bối cảnh đó'},
+ {label:'Cùng lúc trong ngày hoặc sau cùng một việc',example:'Ví dụ, ngay sau giờ làm hoặc ngay khi mở ứng dụng.',plan:'khi tới thời điểm đó hoặc vừa làm xong việc đi trước'},
+ {label:'Cùng loại lời nhờ, câu hỏi hoặc hạn chót',example:'Ví dụ, có người nhờ thêm hoặc việc sắp đến hạn.',plan:'khi gặp lại lời nhờ, câu hỏi hoặc hạn chót tương tự'},
+ {label:'Mỗi lần một khác',example:'',plan:''},
+ {label:'Chưa nhớ có điểm chung nào',example:'',plan:''}
+];
+function evidenceStatus(frequency,cue){
+ if(frequency===0)return 'once';
+ if(frequency===3)return 'unknown';
+ return cues[cue].plan?'repeated':'context';
+}
+function resolve(){
+ let anchor=null,frequency=null,cue=null;
+ view(`<p class="kicker">Kiểm tra điều lặp lại</p><h1 tabindex="-1">Nhìn kỹ một việc bạn đã chọn</h1>
+ <p>Chọn việc bạn nhớ rõ nhất. Sau đó đối chiếu số lần và điều xảy ra ngay trước đó trong 7 ngày qua.</p>
+ <div id="anchors" class="choices" aria-label="Chọn hành động">${[...selected].map(id=>`<button data-value="${id}" aria-pressed="false">${textOf(id)}</button>`).join('')}</div>
+ <section id="frequency" class="panel" hidden><h2>Việc này hoặc một phản ứng giống vậy xảy ra mấy lần riêng biệt?</h2>
+ <div id="frequency-choices" class="actions">${frequencies.map((label,i)=>`<button data-value="${i}" aria-pressed="false">${label}</button>`).join('')}</div></section>
+ <section id="cue" class="panel" hidden><h2>Ngay trước những lần đó, điểm chung là gì?</h2>
+ <div id="cue-choices" class="choices">${cues.map(({label,example},i)=>`<button data-value="${i}" aria-pressed="false">${label}${example?`<span class="card-topic">${example}</span>`:''}</button>`).join('')}</div></section>
+ <div class="actions"><button class="primary" id="read" disabled>Xem bản đọc</button><button id="back">Sửa 5 thẻ</button></div>`);
+ function mark(group,value){document.querySelectorAll(group+' button').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.value)===value)))}
+ function update(){
+  const asksCue=frequency===1||frequency===2;
+  $('#frequency').hidden=anchor===null;$('#cue').hidden=!asksCue;
+  $('#read').disabled=anchor===null||frequency===null||(asksCue&&cue===null);
+ }
+ $('#anchors').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const value=Number(b.dataset.value);
+  if(anchor!==value){anchor=value;frequency=null;cue=null;mark('#frequency-choices',null);mark('#cue-choices',null)}
+  mark('#anchors',anchor);update();
+ };
+ $('#frequency-choices').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  frequency=Number(b.dataset.value);cue=null;mark('#frequency-choices',frequency);mark('#cue-choices',null);update();
+ };
+ $('#cue-choices').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  cue=Number(b.dataset.value);mark('#cue-choices',cue);update();
+ };
+ $('#read').onclick=()=>{
+  if($('#read').disabled)return;
+  result(roleOf(anchor),{anchor,frequency,cue,status:evidenceStatus(frequency,cue)});
+ };
+ $('#back').onclick=pick;update();
+}
+function result(r,evidence){
+ const single=evidence.status!=='repeated';
+ const cueLabel=evidence.cue===null?'':cues[evidence.cue].label;
+ const evidenceCopy={
+  repeated:'Bạn nhớ ít nhất hai lần thực hiện hành động tương tự có chung một dấu hiệu. Đây là điều đáng quan sát tiếp trong hoàn cảnh đó.',
+  context:'Bạn nhớ hành động lặp lại, nhưng dấu hiệu đi trước còn khác nhau hoặc chưa rõ. Hãy ghi lại chuyện gì xảy ra ngay trước lần kế tiếp.',
+  once:'Bạn nhớ một lần trong tuần. Dùng tình huống này làm ví dụ để theo dõi thêm.',
+  unknown:'Số lần chưa rõ. Tuần tới, thử đánh dấu mỗi lần bạn nhớ mình đã làm việc này.'
+ }[evidence.status];
+ const {name,mark,reading,strength,blind,skill,days: basePlan}=roles[r], chosen=[...selected];
+ const matched=chosen.filter(id=>roleOf(id)===r);
+ const secondary=[...new Set(chosen.map(roleOf))].filter(other=>other!==r).map(other=>{
+  const key=[r,other].sort((a,b)=>a-b).join('-');
+  return {copy:pairReadings[key],id:chosen.find(id=>roleOf(id)===other)};
+ }).find(item=>item.copy);
+ const [pattern, nuance, question]=deeper[r];
+ const relevant=[evidence.anchor,...matched.filter(id=>id!==evidence.anchor)].filter(id=>reportCards[id]);
+ const variants=[...new Set(relevant.map(id=>reportCards[id].source))];
+ let track=variants[0]??'base';
+ let plan=track==='base'?basePlan:reportPlans[track].days;
+ let done=readProgress(r+'-'+track);activeDay=0;
+ const declaration='Tuần này tôi đang quan sát vai '+name;
+ view(`<div class="hero"><div><p class="kicker">${single?'Vai gợi ý để quan sát':'Vai trong tình huống này'}</p><h1 tabindex="-1">${name}</h1><p>${single?'Bạn chọn một hành động để theo dõi trong tuần tới.':reading}</p></div><div class="art" aria-hidden="true"><span class="cut">${mark}</span></div></div>
+ <section class="panel"><h2>${single?'Điều cần quan sát thêm':'Điều đã lặp lại trong tuần'}</h2>
+ <p><strong>Hành động.</strong> ${textOf(evidence.anchor)}</p>
+ <p><strong>Số lần bạn nhớ.</strong> ${frequencies[evidence.frequency]} trong 7 ngày.</p>
+ ${cueLabel?`<p><strong>Điểm chung trước hành động.</strong> ${cueLabel}.</p>`:''}
+ <p>${evidenceCopy}</p>
+ <div class="actions"><button id="recheck">Kiểm tra một thẻ khác</button></div>
+ <details><summary>Cách đọc này dựa vào đâu?</summary>
+ <p>Câu hỏi về số lần và bối cảnh tham khảo <a href="https://pubmed.ncbi.nlm.nih.gov/12500811/" target="_blank" rel="noopener">nghiên cứu nhật ký của Wood, Quinn và Kashy</a>. Cách viết kế hoạch theo tình huống tham khảo <a href="https://doi.org/10.1037/0003-066X.54.7.493" target="_blank" rel="noopener">Gollwitzer</a>. Hai lần trong bảy ngày là quy tắc của bản thử W4GZ. Tên vai và các câu hỏi vẫn cần được kiểm định với người chơi.</p></details></section>
+ <section class="panel"><h2>${single?'Các thẻ cùng nhóm':'Thẻ cùng nhóm vai này'}</h2><ul>${chosen.filter(i=>roleOf(i)===r).map(i=>`<li>${textOf(i)}</li>`).join('')}</ul><details><summary>Xem đủ 5 thẻ đã chọn</summary><ul>${chosen.map(i=>`<li>${textOf(i)}</li>`).join('')}</ul></details></section>
+ ${single?'':`<div class="grid analysis"><section class="panel"><h2>Điểm mạnh có thể tận dụng</h2><p>${strength}</p></section><section class="panel"><h2>Điểm dễ vướng</h2><p>${blind}</p></section><section class="panel"><h2>Kỹ năng nên tập</h2><p>${skill}</p></section></div>`}
+ ${single?'':`<section class="panel"><h2>Đọc sâu hơn về vai này</h2>
+ <p><strong>Điều các thẻ có thể đang chỉ ra.</strong> ${pattern}</p>
+ <p><strong>Điều cần phân biệt.</strong> ${nuance}</p>
+ <p><strong>Một câu để tự kiểm tra.</strong> ${question}</p>
+ ${secondary?`<p><strong>Một thẻ khác đáng xem cùng.</strong> “${textOf(secondary.id)}” ${secondary.copy}</p>`:''}</section>`}
+ ${relevant.length?`<section class="panel"><h2>Đọc kỹ thẻ bạn đã chọn</h2>
+ ${relevant.map(id=>{const item=reportCards[id],source=reportSources[item.source];return `<p><strong>${textOf(id)}</strong></p><p>${item.prompt} <a href="${source[1]}" target="_blank" rel="noopener">${source[0]}</a></p>`}).join('')}
+ <p class="small muted">Báo cáo gợi ý tình huống để tự quan sát. Phần đọc dựa trên các thẻ bạn đã chọn.</p></section>`:''}
+ <section class="panel"><h2>Thử trong 7 ngày</h2>
+ ${variants.length?`<label for="track">Chọn kỹ năng muốn thử</label><select id="track">${[...variants,'base'].map(key=>`<option value="${key}">${key==='base'?skill:reportPlans[key].skill}</option>`).join('')}</select>`:''}
+ ${single?'':`<p><strong>Kế hoạch nếu–thì.</strong> Nếu gặp lại dấu hiệu vừa chọn, hãy thử việc đã chuẩn bị trong bài tập. Viết dấu hiệu bằng lời của mình trước khi bắt đầu, chẳng hạn “khi mở cùng bản nháp sau giờ làm”.</p>`}
+ <p id="first-day">${plan[0]}</p><div class="actions"><button class="primary" id="practice">Mở kế hoạch từng ngày</button><button id="review">Nhìn lại sau thử thách</button><button id="share">Xem thẻ chia sẻ</button><button id="again">Chơi lại</button></div>
+ <div id="more"></div></section>`);
+ function practice(){
+  $('#more').innerHTML=`<h2>Kế hoạch của ${name}</h2><div class="days" id="day-picker">${plan.map((_,i)=>`<button data-day="${i}" aria-pressed="${activeDay===i}">Ngày ${i+1}${done.has(i)?' ✓':''}</button>`).join('')}</div>
+  <div class="panel"><h2>Ngày ${activeDay+1}</h2><p>${plan[activeDay]}</p><div class="actions"><button id="mark" aria-pressed="${done.has(activeDay)}">${done.has(activeDay)?'Đã làm':'Đánh dấu đã làm'}</button></div><p class="small muted" aria-live="polite">${done.size}/7 ngày đã thử</p></div>
+  <p class="small muted">Tiến độ lưu trên trình duyệt nếu trình duyệt cho phép.</p>`;
+  $('#day-picker').onclick=e=>{const b=e.target.closest('button');if(!b)return;activeDay=Number(b.dataset.day);practice();$('#day-picker button[data-day="'+activeDay+'"]').focus()};
+  $('#mark').onclick=()=>{if(done.has(activeDay))done.delete(activeDay);else done.add(activeDay);saveProgress(r+'-'+track,done);practice();$('#mark').focus()};
+ }
+ function review(){
+  $('#more').innerHTML=`<section class="panel"><h2>Nhìn lại tuần vừa rồi</h2>
+   <p>Bạn đã đánh dấu ${done.size}/7 ngày. Quay lại thẻ “${textOf(evidence.anchor)}”.${cueLabel?` Điểm chung bạn đã ghi là “${cueLabel.toLocaleLowerCase('vi')}”.`:''} Lần gặp tình huống gần nhất, điều gì đã xảy ra?</p>
+   <div id="review-options" class="choices">${reviewOptions.map((item,i)=>`<button data-review="${i}" aria-pressed="false">${item.label}</button>`).join('')}</div><div id="next-step" aria-live="polite"></div></section>`;
+  $('#review-options').onclick=event=>{
+   const b=event.target.closest('button');if(!b)return;
+   const index=Number(b.dataset.review), item=reviewOptions[index];
+   document.querySelectorAll('[data-review]').forEach(button=>button.setAttribute('aria-pressed',String(button===b)));
+   $('#next-step').innerHTML=`<div class="panel"><h2>${item.title}</h2><p>${item.next}</p>
+    <details><summary>Viết lại tuần này bằng ba câu</summary><p>Chuyện gì đã xảy ra? Tôi đã làm gì hoặc chưa làm được gì? Lần tới tôi muốn thử điều gì?</p></details></div>`;
+  };
+ }
+ $('#recheck').onclick=resolve;
+ $('#review').onclick=review;
+ $('#practice').onclick=practice;
+ const trackPicker=$('#track');
+ if(trackPicker)trackPicker.onchange=()=>{
+   track=trackPicker.value;plan=track==='base'?basePlan:reportPlans[track].days;
+   done=readProgress(r+'-'+track);activeDay=0;
+   $('#first-day').textContent=plan[0];practice();
+ };
+ $('#share').onclick=()=>{$('#more').innerHTML=`<div class="share"><span>W4GZ</span><strong>${declaration}</strong><span>Viết chính là nghĩ</span></div><p class="small muted">Có thể chụp thẻ. Chỉ tên vai xuất hiện trên thẻ.</p>`};
+ $('#again').onclick=home;
+}
+home();
+</script></body></html>
